@@ -6,6 +6,7 @@
         with pkgs;
         [
           pavucontrol
+          clementine
         ];
 
       services.pulseaudio.enable = false;

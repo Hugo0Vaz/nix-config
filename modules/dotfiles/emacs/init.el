@@ -1,5 +1,12 @@
 ;;; -*- lexical-binding: t; -*-
 
+;; Emacs answers legacy selection targets (STRING/COMPOUND_TEXT) using
+;; ICCCM's Latin-1 encoding, but requesters that ask for those targets
+;; instead of UTF8_STRING (common on Wayland/pgtk) decode the bytes as
+;; UTF-8 anyway, mangling accented characters into U+FFFD. Force every
+;; selection target to go out as UTF-8 regardless of which one was asked.
+(set-selection-coding-system 'utf-8)
+
 (setq package-archives
 '(("gnu"   . "https://elpa.gnu.org/packages/")
 ("melpa" . "https://melpa.org/packages/")))
