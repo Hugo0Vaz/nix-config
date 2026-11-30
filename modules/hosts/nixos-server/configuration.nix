@@ -6,7 +6,6 @@
         inputs.self.modules.nixos.nix-settings
         inputs.self.modules.nixos.abnt2
         inputs.self.modules.nixos.cli-base
-        inputs.self.modules.nixos.couchdb-obsidian-livesync
         inputs.self.modules.nixos.hugo
         inputs.self.modules.nixos.neovim
         inputs.self.modules.nixos.openssh
