@@ -21,6 +21,7 @@
         inputs.self.modules.nixos.neovim
         inputs.self.modules.nixos.office
         inputs.self.modules.nixos.openssh
+        inputs.self.modules.nixos.pcloud
         inputs.self.modules.nixos.ssh-authorized-keys
         inputs.self.modules.nixos.podman
         inputs.self.modules.nixos.shell
