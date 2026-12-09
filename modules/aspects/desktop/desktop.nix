@@ -1,6 +1,30 @@
 {
   flake.modules.nixos.desktop =
     { pkgs, ... }:
+    let
+      # Upstream's extraWrapProgramArgs/runtimeDependencies wrapping is
+      # broken on nixos-unstable right now (nixpkgs regression from
+      # 3650b5b0e867: wrapProgram args are no longer shell-evaluated, so the
+      # generated wrapper embeds a literal, unexpanded "$out" and quote
+      # characters around zlib's lib path instead of a real path), so
+      # localsend_app fails with "libz.so.1: cannot open shared object
+      # file". Fixed upstream in nixpkgs@244096e7 (2026-12-03), but
+      # nixos-unstable hasn't picked it up yet. Re-wrap on top with a
+      # correct LD_LIBRARY_PATH until the channel catches up.
+      localsend = pkgs.symlinkJoin {
+        name = "localsend-wrapped-${pkgs.localsend.version}";
+        paths = [ pkgs.localsend ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          rm $out/bin/localsend_app
+          makeWrapper ${pkgs.localsend}/bin/localsend_app $out/bin/localsend_app \
+            --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.zlib ]}
+        '';
+        meta = pkgs.localsend.meta // {
+          mainProgram = "localsend_app";
+        };
+      };
+    in
     {
       environment.systemPackages =
         with pkgs;
@@ -44,6 +68,10 @@
           "publish-addresses" = true;
         };
       };
+
+      # LocalSend discovery (UDP multicast) and transfer (HTTP).
+      networking.firewall.allowedTCPPorts = [ 53317 ];
+      networking.firewall.allowedUDPPorts = [ 53317 ];
 
       environment.variables = {
         QT_QPA_PLATFORM = "wayland";
