@@ -37,7 +37,10 @@
         };
 
         # mmdc (mermaid-cli) is required by ob-mermaid to render diagrams.
-        home.packages = [ pkgs.mermaid-cli ];
+        home.packages = [
+          pkgs.mermaid-cli
+          (import ../../_scripts/emacs-open.nix { inherit pkgs; })
+        ];
 
         services.emacs = {
           enable = true;
