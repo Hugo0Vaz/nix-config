@@ -12,10 +12,6 @@
   - [ ] [[file:~/Documentos/org/01_tasks.org][tarefas]]
   - [ ] [[file:~/Documentos/org/00_inbox.org][inbox tarefas]]
 - [ ] [[file:~/Documentos/org/03_eventos.org][eventos]]
-- [ ] gitea/github [/]
-  - [ ] PR's
-  - [ ] Issues
-  - [ ] Projects
 
 * Daily Logbook
 - `(format-time-string "%H:%M")` --- daily note criada
