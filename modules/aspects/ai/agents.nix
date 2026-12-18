@@ -35,11 +35,19 @@
         home.packages = [
           llmAgents.pi
           llmAgents.opencode
-          llmAgents.claude-code
           llmAgents.claude-desktop
           llmAgents.orca
           pkgs.libnotify
         ];
+
+        programs.claude-code = {
+          enable = true;
+          package = llmAgents.claude-code;
+          mcpServers.drawio = {
+            command = "${pkgs.nodejs}/bin/npx";
+            args = [ "-y" "@drawio/mcp" ];
+          };
+        };
 
         home.file.".pi".source =
           config.lib.file.mkOutOfStoreSymlink config.services.piAgent.piDotfileRoot;
