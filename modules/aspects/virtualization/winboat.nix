@@ -37,8 +37,30 @@
     { pkgs, ... }:
     let
       syncScript = import ../../_scripts/winboat-sync-apps.nix { inherit pkgs; };
+      idleStopScript = import ../../_scripts/winboat-idle-stop.nix { inherit pkgs; };
     in
     {
+      # ── on-demand VM: winboat-launch starts the container; this timer stops
+      #    it again after WINBOAT_IDLE_MINUTES (default 10) without an RDP
+      #    session. `docker` is resolved from the system PATH. ────────────────
+      systemd.user.services.winboat-idle-stop = {
+        Unit.Description = "Stop the WinBoat container when idle";
+        Service = {
+          Type = "oneshot";
+          Environment = [ "PATH=/run/current-system/sw/bin" ];
+          ExecStart = "${idleStopScript}/bin/winboat-idle-stop";
+        };
+      };
+
+      systemd.user.timers.winboat-idle-stop = {
+        Unit.Description = "Periodic WinBoat idle check";
+        Timer = {
+          OnBootSec = "5min";
+          OnUnitActiveSec = "2min";
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+
       # ── systemd user service: keeps ~/.local/share/applications/winboat-*.desktop
       #    in sync with the WinBoat guest API's /apps endpoint so DMS (and any
       #    other XDG launcher) shows Windows apps. No-op while the container is

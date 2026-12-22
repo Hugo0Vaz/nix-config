@@ -17,10 +17,33 @@ pkgs.writeShellScriptBin "winboat-launch" ''
   COMPOSE="''${HOME}/.winboat/docker-compose.yml"
   CONFIG="''${HOME}/.winboat/winboat.config.json"
 
-  if ! "$CURL" -fsS -m 3 "$API/health" >/dev/null 2>&1; then
-    echo "WinBoat guest API not reachable at $API/health." >&2
-    echo "Is the WinBoat container running?" >&2
-    exit 1
+  NOTIFY="${pkgs.libnotify}/bin/notify-send"
+  CONTAINER="WinBoat"
+  BOOT_TIMEOUT=240
+
+  guest_up() { "$CURL" -fsS -m 3 "$API/health" >/dev/null 2>&1; }
+
+  # ── on-demand start ─────────────────────────────────────────────────────
+  # The container is kept stopped by default (winboat-idle-stop stops it when
+  # no RDP session is open). Start it here and wait for the guest agent.
+  if ! guest_up; then
+    if ! command -v docker >/dev/null 2>&1; then
+      echo "docker not found; cannot start the WinBoat container." >&2
+      exit 1
+    fi
+    "$NOTIFY" -a WinBoat -i winboat "WinBoat" "Starting Windows VM for $APP_NAME…" 2>/dev/null || true
+    docker start "$CONTAINER" >/dev/null
+
+    waited=0
+    until guest_up; do
+      if (( waited >= BOOT_TIMEOUT )); then
+        echo "Timed out waiting for the WinBoat guest API ($BOOT_TIMEOUT s)." >&2
+        "$NOTIFY" -a WinBoat -u critical "WinBoat" "Windows VM did not become ready." 2>/dev/null || true
+        exit 1
+      fi
+      sleep 2
+      waited=$((waited + 2))
+    done
   fi
 
   APP_JSON="$("$CURL" -fsS -m 10 "$API/apps" || true)"
